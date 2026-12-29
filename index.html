@@ -19,7 +19,7 @@ button,input,select{font:inherit;color:inherit}
 .lhero .llogo{background:#fff;border-radius:12px;padding:8px 14px;box-shadow:0 4px 14px rgba(0,0,0,.2)}.lhero .llogo img{width:104px;height:86px;object-fit:contain;display:block}
 .lhero h1{font-size:28px;font-weight:800;color:#fff;margin:6px 0 0}.lhero .lsub{font-size:16px;font-weight:600;opacity:.92}.lhero .en{font-size:13px;opacity:.85;direction:ltr}
 .lhero .chip2{display:inline-block;border-radius:999px;padding:4px 14px;font-size:14px;font-weight:700;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.45);white-space:nowrap}
-.lprivacy{margin:16px auto 0;font-size:13px;font-weight:600;color:#3f566a;background:#e8f1f7;border-radius:10px;padding:8px 14px;max-width:560px;text-align:center}
+.lprivacy{margin:16px auto 0;font-size:14.5px;font-weight:700;color:#1f3547;background:#e8f1f7;border-radius:10px;padding:8px 14px;max-width:560px;text-align:center}
 .ymh{margin:16px auto 0;max-width:860px;display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;background:#f4f8fb;border:1px solid #d5e0ea;border-radius:14px;padding:12px 18px}
 .ymh img{width:150px;height:auto;flex:0 0 auto}.ymh .sep{width:1px;align-self:stretch;background:#d5e0ea}
 .ymh .tx{display:flex;flex-direction:column;gap:2px;text-align:center;flex:1 1 260px}.ymh .tx p{margin:0;font-size:14px;line-height:1.8;color:#1d3b36;font-weight:500}.ymh .tx .sub{font-weight:700;color:#14544f}
@@ -29,14 +29,14 @@ button,input,select{font:inherit;color:inherit}
 @media print{.lhero>.emb,.ymh,.lprivacy{display:none!important}}
 main{padding:0 max(14px,env(safe-area-inset-right,0px)) 8px max(14px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;align-items:center;gap:14px}.fcard{width:100%;max-width:520px}
 .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
-.scope{display:inline-block;margin:6px 0 8px;background:#e8f1f7;border:1px solid #c3d8e6;color:#123a5c;border-radius:10px;padding:6px 12px;font-weight:800;font-size:14.5px;line-height:1.7}.card h2{margin:0 0 4px;font-size:18px;color:#0f4a68}.sub{color:var(--mut);font-size:14px;line-height:1.7}
-label{display:block;font-weight:700;margin:12px 0 4px}
+.scope{display:inline-block;margin:6px 0 8px;background:#e8f1f7;border:1.5px solid #a9c8dc;color:#0d2f4d;border-radius:10px;padding:7px 12px;font-weight:800;font-size:16px;line-height:1.75}.card h2{margin:0 0 4px;font-size:21px;color:#0b3d58}.sub{color:#27394a;font-size:15.5px;font-weight:600;line-height:1.8}
+label{display:block;font-weight:800;font-size:16px;color:#13222f;margin:12px 0 4px}
 select,input{width:100%;min-height:48px;border:1px solid #9fb0bd;border-radius:10px;padding:0 12px;background:#fff}
 input{letter-spacing:2px;text-align:center;font-size:18px;direction:ltr}
 .btn{min-height:48px;border:1px solid #9fb0bd;border-radius:10px;background:#fff;padding:0 16px;cursor:pointer;font-weight:700}
 .btn.pri{background:var(--pri);border-color:var(--pri);color:#fff;width:100%;margin-top:14px}.btn:disabled{opacity:.55;cursor:not-allowed}
 .row{display:flex;flex-wrap:wrap;gap:8px}.row .btn{flex:1 1 140px}
-.err{color:#a02020;font-weight:700;margin-top:10px;min-height:20px}.note{font-size:12.5px;color:var(--mut);line-height:1.7}
+.err{color:#a02020;font-weight:700;margin-top:10px;min-height:20px}.note{font-size:14px;color:#2b4152;font-weight:600;line-height:1.9}
 .demo{margin-top:14px;background:#fbecc8;color:#5c4306;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:700}
 #view{width:100%;min-width:0;display:none;flex-direction:column;align-items:center;gap:12px;padding:12px 0}
 .stage{width:100%;overflow:hidden;display:flex;justify-content:center}
@@ -44,6 +44,8 @@ input{letter-spacing:2px;text-align:center;font-size:18px;direction:ltr}
 .pend{background:#e8f1f8;border:1px solid #c3d8e6;border-radius:10px;padding:14px;text-align:center;line-height:1.8}
 footer{text-align:center;color:var(--mut);font-size:12px;padding:10px 16px calc(28px + env(safe-area-inset-bottom,0px))}
 @media print{body{background:#fff}header.hero,main>.card,.bar,footer,.demo{display:none!important}#view{display:block!important;padding:0}.stage{display:block!important;overflow:visible}.stage .wrap{transform:none!important}@page{size:A4;margin:0}.sheet{break-after:page}.sheet:last-child{break-after:auto}}
+.about{margin:6px 0 10px;font-size:15.5px;font-weight:600;line-height:1.95;color:#1c2f3f}.about b{color:#0f4a68;font-weight:800}.about .launch{display:inline-block;margin-top:4px;color:#7a3a00;background:#fff3e0;border:1px solid #f1d3a6;border-radius:8px;padding:2px 10px;font-weight:800;font-size:14.5px}
+.scoperow{display:flex;align-items:center;gap:12px;margin:6px 0 8px}.scoperow .scope{margin:0;flex:1 1 auto;display:block}.scopeic{height:66px;width:auto;flex:0 0 auto;filter:drop-shadow(0 2px 4px rgba(15,74,104,.18))}
 </style>
 </head>
 <body>
@@ -51,7 +53,9 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:10px 16px calc(
 <main>
  <div id="demo" class="demo" hidden>وضع تجريبي: بيانات وهمية للمراجعة فقط</div>
  <section class="card fcard" id="form" style="margin-top:16px">
-  <h2>الاستعلام عن تقرير الطالب</h2><div class="scope" aria-label="نطاق الاستعلام">السلامة - مسار التعليم الأهلي - بنين<br>المرحلة الابتدائية</div>
+  <h2>الاستعلام عن تقرير الطالب</h2>
+  <p class="about">تتيح هذه البوابة لولي الأمر الاطلاع على <b>تقرير الأداء السلوكي المعتمد</b> لابنه، وتنزيله بصيغة PDF ومشاركته وطباعته، بإدخال رقم هوية الطالب.<br><span class="launch">أُطلقت البوابة حالياً لـ «السلامة - مسار التعليم الأهلي - بنين، المرحلة الابتدائية» فقط.</span></p>
+  <div class="scoperow"><img class="scopeic" src="assets/platform_logo.png" alt="شعار منصة تقارير الأداء السلوكي"><div class="scope" aria-label="نطاق الاستعلام">السلامة - مسار التعليم الأهلي - بنين<br>المرحلة الابتدائية</div></div>
   <div class="sub" id="periodLine">مدارس دار الفرسان</div>
   <form id="f" autocomplete="off" novalidate>
    <label for="cls">الصف</label><select id="cls" required><option value="">اختر صف الطالب</option></select>

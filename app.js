@@ -66,15 +66,40 @@
   }
   function reset() { $('#view').style.display = 'none'; $('#view').innerHTML = ''; $('#form').style.display = ''; last = null; $('#e').textContent = ''; window.scrollTo(0, 0); }
 
+  /* ───── الطباعة على الأجهزة اللمسية (iOS/أندرويد/آيباد) ─────
+     طباعة الصفحة نفسها من الجوال تُصغّر التقرير (عرض الشاشة الضيق يجعل المتصفح يقلّص المحتوى العريض 794px).
+     الحل (كما في منصة التقارير): نافذة مستقلة بعرض صفحة 794 فيها التقرير وزر «طباعة / حفظ PDF» كبير؛ وسطح المكتب يطبع مباشرة.
+     تُفتح النافذة داخل النقرة قبل أي await كي لا يحجبها المتصفح. */
+  const isTouchDev = () => { try { return /Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/i.test(navigator.platform || navigator.userAgent)); } catch (e) { return false; } };
+  function prepWin() {
+    if (!isTouchDev()) return null; let w = null; try { w = window.open('', '_blank'); } catch (e) {}
+    if (w) { try { w.document.open(); w.document.write('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font:600 18px Tahoma,sans-serif;text-align:center;padding:40px;direction:rtl">جاري تجهيز التقرير للطباعة …</body>'); w.document.close(); } catch (e) {} }
+    return w;
+  }
+  function fillWin(w, html) {
+    /* نسخ قواعد الأنماط نصياً (لا روابط): تضمن ظهور التنسيق فوراً في النافذة الجديدة دون انتظار تحميل ملفات أو اختلاف المسارات؛ وروابط الخطوط الخارجية فقط تبقى روابط. */
+    let css = ''; [...document.styleSheets].forEach(s => { try { css += '<style>' + [...s.cssRules].map(r => r.cssText).join('\n') + '</style>'; } catch (e) { if (s.href) css += '<link rel="stylesheet" href="' + s.href + '">'; } });
+    const doc = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><base href="' + location.href.split('#')[0].replace(/"/g, '') + '"><meta name="viewport" content="width=794"><title>تقرير الأداء السلوكي</title>' + css +
+      '<style>html,body{margin:0!important;padding:0!important;background:#dfe6ec!important;height:auto!important;overflow-x:hidden}#printArea{display:block!important;width:794px;margin:0 auto}.sheet{margin:0 0 14px!important;box-shadow:0 2px 10px rgba(0,0,0,.25)}' +
+      '.pbar{position:sticky;top:0;z-index:9;background:#14577a;color:#fff;display:flex;gap:18px;align-items:center;justify-content:center;padding:22px 16px;font:700 34px Tajawal,Tahoma,sans-serif}.pbar button{font:800 34px Tajawal,Tahoma,sans-serif;padding:16px 40px;border-radius:16px;border:0;background:#fff;color:#14577a}' +
+      '@media print{.pbar{display:none!important}html,body{background:#fff!important}.sheet{margin:0!important;box-shadow:none!important}@page{size:A4;margin:0}}</style></head><body>' +
+      '<div class="pbar"><button type="button" onclick="window.print()">طباعة / حفظ PDF</button><span>اختر الورق A4 وأوقف «الرؤوس والتذييلات»</span></div><div id="printArea">' + html + '</div></body></html>';
+    /* مستند Blob: يُحمَّل كصفحة حقيقية فتُحمَّل الصور والخطوط بشكل طبيعي (document.write في نافذة فارغة قد تعلق صورها على بعض المتصفحات) */
+    w.location.href = URL.createObjectURL(new Blob([doc], { type: 'text/html;charset=utf-8' })); w.focus();
+  }
+  function printOne(c, w) {
+    if (w) { try { fillWin(w, sheetOf(c)); return; } catch (e) { try { w.close(); } catch (_) {} } }
+    window.print();
+  }
   /* ───── PDF / مشاركة / طباعة ───── */
   const fname = c => 'تقرير-الأداء-السلوكي-' + (c.period || '') + '.pdf';
   async function pdfBlob(c) { const j = await Exp.toJpeg(sheetOf(c)); return new Blob([Exp.pdf(j)], { type: 'application/pdf' }); }
   function save(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
   document.addEventListener('click', async e => {
     const b = e.target.closest('[data-a]'); if (!b || !last) return;
-    const c = last.children[+b.dataset.i], m = $('#m' + b.dataset.i), act = b.dataset.a; b.disabled = true;
+    const c = last.children[+b.dataset.i], m = $('#m' + b.dataset.i), act = b.dataset.a, win0 = act === 'print' ? prepWin() : null; b.disabled = true;
     try {
-      if (act === 'print') { window.print(); }
+      if (act === 'print') { printOne(c, win0); }
       else {
         m.textContent = 'جاري تجهيز الملف…'; const blob = await pdfBlob(c), f = new File([blob], fname(c), { type: 'application/pdf' });
         if (act === 'share' && navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'تقرير الأداء السلوكي' }); m.textContent = ''; }
