@@ -29,7 +29,7 @@ button,input,select{font:inherit;color:inherit}
 @media print{.lhero>.emb,.ymh,.lprivacy{display:none!important}}
 main{padding:0 14px 8px;display:flex;flex-direction:column;align-items:center;gap:14px}.fcard{width:100%;max-width:520px}
 .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
-.card h2{margin:0 0 4px;font-size:18px;color:#0f4a68}.sub{color:var(--mut);font-size:14px;line-height:1.7}
+.scope{display:inline-block;margin:6px 0 8px;background:#e8f1f7;border:1px solid #c3d8e6;color:#123a5c;border-radius:10px;padding:6px 12px;font-weight:800;font-size:14.5px;line-height:1.7}.card h2{margin:0 0 4px;font-size:18px;color:#0f4a68}.sub{color:var(--mut);font-size:14px;line-height:1.7}
 label{display:block;font-weight:700;margin:12px 0 4px}
 select,input{width:100%;min-height:48px;border:1px solid #9fb0bd;border-radius:10px;padding:0 12px;background:#fff}
 input{letter-spacing:2px;text-align:center;font-size:18px;direction:ltr}
@@ -51,7 +51,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:10px 16px 28px}
 <main>
  <div id="demo" class="demo" hidden>وضع تجريبي: بيانات وهمية للمراجعة فقط</div>
  <section class="card fcard" id="form" style="margin-top:16px">
-  <h2>الاستعلام عن تقرير الطالب</h2>
+  <h2>الاستعلام عن تقرير الطالب</h2><div class="scope" aria-label="نطاق الاستعلام">السلامة - مسار التعليم الأهلي - بنين<br>المرحلة الابتدائية</div>
   <div class="sub" id="periodLine">مدارس دار الفرسان</div>
   <form id="f" autocomplete="off" novalidate>
    <label for="cls">الصف</label><select id="cls" required><option value="">اختر صف الطالب</option></select>
