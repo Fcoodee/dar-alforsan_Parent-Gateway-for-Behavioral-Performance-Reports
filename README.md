@@ -1,1 +1,7 @@
-# dar-alforsan_Parent-Gateway-for-Behavioral-Performance-Reports
+# بوابة ولي الأمر لتقارير الأداء السلوكي
+Parent Gateway for Behavioral Performance Reports — مدارس دار الفرسان
+
+واجهة ثابتة (GitHub Pages) لاستعلام ولي الأمر عن تقرير ابنه المعتمد: اختيار الصف + رقم هوية الطالب، ثم عرض التقرير وتنزيل PDF ومشاركته وطباعته.
+
+- `config.js`: رابط خادم Apps Script (`GW_URL`). فارغ = وضع تجريبي ببيانات وهمية.
+- لا تحتوي هذه الصفحة أي بيانات طلاب؛ تُجلب عند الاستعلام فقط بعد التحقق في الخادم.
