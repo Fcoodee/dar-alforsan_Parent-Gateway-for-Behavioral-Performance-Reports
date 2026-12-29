@@ -58,7 +58,7 @@
     last = res; const v = $('#view'); v.innerHTML = '';
     res.children.forEach((c, i) => {
       if (!c.ready) { v.insertAdjacentHTML('beforeend', '<div class="pend card"><b>' + stateMsg(c) + '</b></div>'); return; }
-      v.insertAdjacentHTML('beforeend', '<div class="bar row" style="width:100%;max-width:560px"><button class="btn" data-a="pdf" data-i="' + i + '">تنزيل PDF</button><button class="btn" data-a="share" data-i="' + i + '">مشاركة</button><button class="btn" data-a="print" data-i="' + i + '">طباعة</button></div><div class="stage" style="width:100%"><div class="wrap" style="width:794px">' + sheetOf(c) + '</div></div><div class="note bar" id="m' + i + '" role="status"></div>');
+      v.insertAdjacentHTML('beforeend', '<div class="bar row" style="width:100%;max-width:560px"><button class="btn" data-a="pdf" data-i="' + i + '">تنزيل PDF</button><button class="btn" data-a="img" data-i="' + i + '">تنزيل صورة</button><button class="btn" data-a="share" data-i="' + i + '">مشاركة</button><button class="btn" data-a="print" data-i="' + i + '">طباعة</button></div><div class="stage" style="width:100%"><div class="wrap" style="width:794px">' + sheetOf(c) + '</div></div><div class="note bar" id="m' + i + '" role="status"></div>');
     });
     v.insertAdjacentHTML('beforeend', '<button class="btn bar" id="back" type="button">استعلام جديد</button>');
     v.style.display = 'flex'; $('#form').style.display = 'none'; fit(); window.scrollTo(0, 0);
@@ -107,6 +107,7 @@
     const c = last.children[+b.dataset.i], m = $('#m' + b.dataset.i), act = b.dataset.a, win0 = act === 'print' ? prepWin() : null; b.disabled = true;
     try {
       if (act === 'print') { await printOne(c, win0); }
+      else if (act === 'img') { m.textContent = 'جاري تجهيز الصورة…'; const j = await Exp.toJpeg(sheetOf(c), 'image/png'); save(j.blob, fname(c).replace(/\.pdf$/i, '') + '.png'); m.textContent = 'تم تنزيل الصورة.'; }
       else {
         m.textContent = 'جاري تجهيز الملف…'; const blob = await pdfBlob(c), f = new File([blob], fname(c), { type: 'application/pdf' });
         if (act === 'share' && navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'تقرير الأداء السلوكي' }); m.textContent = ''; }

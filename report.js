@@ -107,14 +107,20 @@ const Exp=(()=>{
  async function dataUrl(path){if(imgs[path])return imgs[path];const u=(window.__ASSETS&&window.__ASSETS[path])||path;const b=await(await fetch(u)).blob();
   return imgs[path]=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b);});}
  async function inline(html){const ps=[...new Set([...html.matchAll(/src="(assets\/[^"]+)"/g)].map(m=>m[1]))];for(const p of ps)html=html.split('src="'+p+'"').join('src="'+await dataUrl(p)+'"');return html;}
- async function toJpeg(html){
+ async function toJpeg(html,type){
+  type=type||'image/jpeg';
   const tmp=document.createElement('div');tmp.innerHTML=await inline(html);
   const xml=new XMLSerializer().serializeToString(tmp.firstElementChild);
-  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W*SC+'" height="'+H*SC+'" viewBox="0 0 '+W+' '+H+'"><foreignObject x="0" y="0" width="'+W+'" height="'+H+'"><div xmlns="http://www.w3.org/1999/xhtml" style="width:'+W+'px;height:'+H+'px"><style><![CDATA['+cssText()+']]></style>'+xml+'</div></foreignObject></svg>';
+  /* بلا viewBox: سفاري/آيفون يرسم foreignObject بحجمه الأصلي ويتجاهل تكبير viewBox فيخرج التقرير مصغّراً؛ لذا يُكبَّر المحتوى بـ transform:scale داخل SVG بحجم البكسل النهائي */
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W*SC+'" height="'+H*SC+'"><foreignObject x="0" y="0" width="'+W*SC+'" height="'+H*SC+'"><div xmlns="http://www.w3.org/1999/xhtml" style="width:'+W+'px;height:'+H+'px;transform:scale('+SC+');transform-origin:0 0"><style><![CDATA['+cssText()+']]></style>'+xml+'</div></foreignObject></svg>';
   const im=new Image();await new Promise((res,rej)=>{im.onload=res;im.onerror=()=>rej(new Error('تعذر رسم التقرير في هذا المتصفح.'));im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);});
-  const cv=document.createElement('canvas');cv.width=W*SC;cv.height=H*SC;const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(im,0,0);
-  const blob=await new Promise((res,rej)=>{try{cv.toBlob(b=>b?res(b):rej(new Error('تعذر إنشاء الصورة.')),'image/jpeg',0.92);}catch(e){rej(new Error('هذا المتصفح لا يسمح بالتصدير؛ استخدم Chrome أو Edge.'));}});
-  return{bytes:new Uint8Array(await blob.arrayBuffer()),w:cv.width,h:cv.height};}
+  try{await im.decode();}catch(e){}
+  const cv=document.createElement('canvas');cv.width=W*SC;cv.height=H*SC;const cx=cv.getContext('2d');
+  const paint=()=>{cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(im,0,0,cv.width,cv.height);};
+  /* سفاري قد يرسم أول مرة بلا الصور المضمّنة (خلل معروف في WebKit)؛ نرسم مرتين بينهما مهلة قصيرة */
+  paint();await new Promise(r=>setTimeout(r,350));paint();
+  const blob=await new Promise((res,rej)=>{try{cv.toBlob(b=>b?res(b):rej(new Error('تعذر إنشاء الصورة.')),type,0.92);}catch(e){rej(new Error('هذا المتصفح لا يسمح بالتصدير؛ استخدم Chrome أو Edge.'));}});
+  return{bytes:new Uint8Array(await blob.arrayBuffer()),w:cv.width,h:cv.height,blob};}
  function pdf(j){
   const enc=new TextEncoder(),parts=[],offs=[];let off=0;
   const push=b=>{const u=typeof b==='string'?enc.encode(b):b;parts.push(u);off+=u.length;};
