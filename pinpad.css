@@ -24,3 +24,6 @@
   .pinp button{min-height:0;padding:7px 0;font-size:18px}.pinp .pkc{font-size:15px;padding:8px 0}
   .pinic svg{height:30px}.pint{font-size:16px;margin-top:0}.pins{font-size:12.5px;margin:0 0 4px}.pind i{width:12px;height:12px}.pind{gap:6px}.pine{min-height:14px;margin-bottom:0;font-size:12px}
 }
+.pinin{position:absolute;opacity:0;width:1px;height:1px;border:0;padding:0;pointer-events:none;font-size:16px}
+.pind{cursor:pointer;padding:6px 0;touch-action:manipulation}
+.pinh{font-size:12px;color:#6a7c8a;margin:-2px 0 6px}
