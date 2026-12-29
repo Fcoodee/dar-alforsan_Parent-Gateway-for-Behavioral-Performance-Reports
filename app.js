@@ -17,7 +17,7 @@
     finally { clearTimeout(t); }
   }
   function demo(fn, a) {
-    if (fn === 'info') return { open: true, year: '1448-1449', period: 'S1P1', classes: ['الثالث الابتدائي أ', 'الرابع الابتدائي ب'] };
+    if (fn === 'info') return { open: true, year: '1448-1449', period: 'S1P1', classes: ['الثالث الابتدائي أ', 'الرابع الابتدائي ب', 'الخامس الابتدائي أ', 'السادس الابتدائي ب'] };
     if (a[0] !== '1000000008') throw new Error('البيانات غير صحيحة.');
     return { children: [{ ready: true, name: 'طالب تجريبي', name_en: '', gender: 'm', branch: 'salamah-b', department: 'ahli', stage: 'primary', classLabel: a[1], lang: '', period: 'S1P1', year: '1448-1449', status: 'APPROVED',
       items: [{ category: 'strength', text: 'يلتزم بتعليمات المعلم (نص تجريبي).' }, { category: 'strength', text: 'يشارك بإيجابية في الحصة (نص تجريبي).' }, { category: 'improve', text: 'يحتاج إلى تنظيم أدواته (نص تجريبي).' }, { category: 'recommend', text: 'متابعة الواجبات يومياً (نص تجريبي).' }] }] };
@@ -78,7 +78,7 @@
     if (DEMO_MODE) $('#demo').hidden = false;
     try {
       const i = await call('info', []); if (!i.open) { $('#f').innerHTML = '<div class="pend">البوابة مغلقة مؤقتاً.</div>'; return; }
-      const p = PER[i.period]; $('#periodLine').textContent = 'تقرير الأداء السلوكي — ' + (i.periodLabel || (p ? p[0] + ' - ' + p[1] : '')) + ' — ' + i.year + 'هـ';
+      const p = PER[i.period]; $('#periodLine').textContent = 'تقرير الأداء السلوكي — ' + (i.periodLabel || (p ? p[0] + ' - ' + p[1] : '')) + ' — ' + i.year + 'هـ'; $('#yrChip').textContent = 'العام الدراسي ' + i.year + 'هـ';
       const s = $('#cls'); (i.classes || []).forEach(c => { const o = document.createElement('option'); o.textContent = c; o.value = c; s.appendChild(o); });
     } catch (x) { $('#e').textContent = x.message; }
   })();
