@@ -138,10 +138,13 @@
   window.addEventListener('afterprint', fit);
   (async () => {
     if (DEMO_MODE) $('#demo').hidden = false;
+    const sel0 = $('#cls'), go0 = $('#go'); if (sel0) { sel0.disabled = true; sel0.innerHTML = '<option value="">جاري تحميل قوائم الفصول…</option>'; } if (go0) go0.disabled = true;
+    Busy.start('جاري تحميل قوائم الفصول…');
     try {
       const i = await call('info', []); if (!i.open) { $('#f').innerHTML = '<div class="pend">البوابة مغلقة مؤقتاً.</div>'; return; }
       const p = PER[i.period]; $('#periodLine').textContent = 'تقرير الأداء السلوكي — ' + (i.periodLabel || (p ? p[0] + ' - ' + p[1] : '')) + ' — ' + i.year + 'هـ'; $('#yrChip').textContent = 'العام الدراسي ' + i.year + 'هـ';
-      const s = $('#cls'); (i.classes || []).forEach(c => { const o = document.createElement('option'); o.textContent = c; o.value = c; s.appendChild(o); });
-    } catch (x) { $('#e').textContent = x.message; }
+      const s = $('#cls'); s.innerHTML = '<option value="">اختر صف الطالب</option>'; (i.classes || []).forEach(c => { const o = document.createElement('option'); o.textContent = c; o.value = c; s.appendChild(o); });
+    } catch (x) { $('#e').textContent = x.message; if (sel0) sel0.innerHTML = '<option value="">تعذّر التحميل — أعد تحديث الصفحة</option>'; }
+    finally { Busy.end(); if (sel0) sel0.disabled = false; if (go0) go0.disabled = false; }
   })();
 })();
