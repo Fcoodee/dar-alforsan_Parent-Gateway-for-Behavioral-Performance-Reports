@@ -64,7 +64,7 @@
     v.style.display = 'flex'; $('#form').style.display = 'none'; fit(); window.scrollTo(0, 0);
     $('#back').onclick = reset;
   }
-  function reset() { $('#view').style.display = 'none'; $('#view').innerHTML = ''; $('#form').style.display = ''; $('#nid').value = ''; last = null; $('#e').textContent = ''; window.scrollTo(0, 0); }
+  function reset() { $('#view').style.display = 'none'; $('#view').innerHTML = ''; $('#form').style.display = ''; last = null; $('#e').textContent = ''; window.scrollTo(0, 0); }
 
   /* ───── PDF / مشاركة / طباعة ───── */
   const fname = c => 'تقرير-الأداء-السلوكي-' + (c.period || '') + '.pdf';
@@ -85,18 +85,21 @@
   });
 
   /* ───── النموذج ───── */
-  $('#f').addEventListener('submit', async e => {
-    e.preventDefault(); const er = $('#e'), nid = AR($('#nid').value).replace(/\D/g, ''), cls = $('#cls').value; er.textContent = '';
-    if (!cls) { er.textContent = 'اختر صف الطالب.'; return; }
-    if (!/^\d{10}$/.test(nid)) { er.textContent = 'رقم الهوية يتكوّن من 10 أرقام.'; return; }
-    const go = $('#go'); go.disabled = true; go.textContent = 'جاري الاستعلام…';
-    Busy.start('جاري الاستعلام عن تقرير الطالب…');
-    try {
-      const res = await call('view', [nid, cls]), c = res.children[0] || {};
-      Busy.set(c.ready ? MSG.ok : stateMsg(c)); await sleep(c.ready ? 900 : 2400);
-      Busy.end(); show(res);
-    } catch (x) { Busy.end(); er.textContent = x.message; }
-    go.disabled = false; go.textContent = 'عرض التقرير';
+  $('#f').addEventListener('submit', e => {
+    e.preventDefault(); const er = $('#e'), cls = $('#cls').value; er.textContent = '';
+    if (!cls) { er.textContent = 'اختر صف الطالب.'; $('#cls').focus(); return; }
+    PinPad.pad({
+      label: 'رقم هوية الطالب', title: 'رقم هوية الطالب', sub: 'أدخل 10 أرقام — ' + cls, color: '#14577a', icon: ICON_SVG.b, max: 10, okLabel: 'عرض التقرير',
+      async verify(v) {
+        const nid = AR(v).replace(/\D/g, ''); if (!/^\d{10}$/.test(nid)) return { ok: false, msg: 'رقم الهوية يتكوّن من 10 أرقام.' };
+        Busy.start('جاري الاستعلام عن تقرير الطالب…');
+        try {
+          const res = await call('view', [nid, cls]), c = res.children[0] || {};
+          Busy.set(c.ready ? MSG.ok : stateMsg(c)); await sleep(c.ready ? 900 : 2400);
+          Busy.end(); show(res); return { ok: true };
+        } catch (x) { Busy.end(); return { ok: false, msg: x.message }; }
+      }
+    });
   });
   window.addEventListener('resize', fit);
   window.addEventListener('beforeprint', () => { document.querySelectorAll('.stage .wrap').forEach(w => w.style.transform = 'none'); });

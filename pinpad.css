@@ -1,0 +1,26 @@
+/* لوحة إدخال الأرقام — منسوخة من لوحة رموز العبور في منصة التقارير (الشكل نفسه). */
+.pinov{position:fixed;inset:0;z-index:200;background:rgba(15,40,58,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.pinbx{background:#fff;border-radius:18px;padding:20px 22px 18px;width:min(320px,100%);text-align:center;box-shadow:0 14px 44px rgba(0,0,0,.35);border-top:6px solid var(--c)}
+.pinic svg{height:54px;width:auto}.pint{font-size:21px;font-weight:800;color:var(--c);margin-top:4px}.pins{font-size:14px;font-weight:600;color:#4a5b69;margin:2px 0 10px}
+.pind{display:flex;gap:12px;justify-content:center;margin-bottom:6px}.pind i{width:16px;height:16px;border-radius:50%;border:2px solid var(--c);display:block}.pind i.on{background:var(--c)}
+.pine{min-height:20px;font-size:13px;font-weight:700;color:#a1262b;margin-bottom:6px}
+.pinp{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.pinp button{font-family:inherit;font-size:22px;font-weight:800;padding:12px 0;border-radius:12px;border:1.5px solid var(--line);background:#f3f7fa;color:#14425f;cursor:pointer}
+.pinp button:active,.pinp button:focus-visible{background:var(--c);color:#fff;outline:none}.pinp .pk2{font-size:14px;background:#fff}.pinp .pkc{grid-column:1/-1;background:var(--c);color:#fff;font-size:17px}.pind{flex-wrap:wrap}
+.pinov{overflow-y:auto;overscroll-behavior:contain}.pinbx{max-height:100%;overflow-y:auto;margin:auto}
+@media (max-height:560px){.pinov{padding:8px}.pinbx{padding:10px 16px 10px}.pinic svg{height:34px}.pint{font-size:17px}.pins{margin:0 0 4px}.pinp{gap:6px}.pinp button{padding:6px 0;font-size:19px}.pine{min-height:16px;margin-bottom:2px}}
+.pinbx.shake{animation:pinsh .4s}@keyframes pinsh{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+@media (prefers-reduced-motion:reduce){.pinbx.shake{animation:none}}
+@media print{.pinov{display:none!important}}
+.pinp button:disabled{opacity:.45;cursor:not-allowed}.pinp .pkc{min-height:48px}
+.pinp button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;min-height:48px}
+.pinbx{padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+@media (max-height:560px){.pinp button{min-height:38px}}
+@media (max-width:340px){.pinbx{padding:16px 12px}.pind{gap:7px}.pind i{width:13px;height:13px}}
+
+/* هواتف بالوضع الأفقي (ارتفاع قصير): عمودان — البيانات يمين واللوحة يسار — فيظهر زر «عرض التقرير» دون تمرير */
+@media (max-height:480px) and (orientation:landscape){
+  .pinbx{width:min(600px,100%);display:grid;grid-template-columns:1fr 1.25fr;column-gap:16px;align-items:center;padding:8px 16px}
+  .pinbx>*{grid-column:1}.pinbx>.pinp{grid-column:2;grid-row:1/span 6;gap:6px}
+  .pinp button{min-height:0;padding:7px 0;font-size:18px}.pinp .pkc{font-size:15px;padding:8px 0}
+  .pinic svg{height:30px}.pint{font-size:16px;margin-top:0}.pins{font-size:12.5px;margin:0 0 4px}.pind i{width:12px;height:12px}.pind{gap:6px}.pine{min-height:14px;margin-bottom:0;font-size:12px}
+}
