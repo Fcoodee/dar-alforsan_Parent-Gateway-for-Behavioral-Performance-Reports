@@ -80,17 +80,24 @@
     /* نسخ قواعد الأنماط نصياً (لا روابط): تضمن ظهور التنسيق فوراً في النافذة الجديدة دون انتظار تحميل ملفات أو اختلاف المسارات؛ وروابط الخطوط الخارجية فقط تبقى روابط. */
     let css = ''; [...document.styleSheets].forEach(s => { try { css += '<style>' + [...s.cssRules].map(r => r.cssText).join('\n') + '</style>'; } catch (e) { if (s.href) css += '<link rel="stylesheet" href="' + s.href + '">'; } });
     const doc = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><base href="' + location.href.split('#')[0].replace(/"/g, '') + '"><meta name="viewport" content="width=794"><title>تقرير الأداء السلوكي</title>' + css +
-      '<style>html,body{margin:0!important;padding:0!important;background:#dfe6ec!important;height:auto!important;overflow-x:hidden}#printArea{display:block!important;width:794px;margin:0 auto}.sheet{margin:0 0 14px!important;box-shadow:0 2px 10px rgba(0,0,0,.25)}' +
-      '.pbar{position:sticky;top:0;z-index:9;background:#14577a;color:#fff;display:flex;gap:18px;align-items:center;justify-content:center;padding:22px 16px;font:700 34px Tajawal,Tahoma,sans-serif}.pbar button{font:800 34px Tajawal,Tahoma,sans-serif;padding:16px 40px;border-radius:16px;border:0;background:#fff;color:#14577a}' +
+      '<style>html,body{margin:0!important;padding:0!important;background:#dfe6ec!important;height:auto!important;width:794px!important;max-width:794px;overflow-x:hidden}#printArea{display:block!important;width:794px;margin:0 auto}.sheet{margin:0 0 14px!important;box-shadow:0 2px 10px rgba(0,0,0,.25)}' +
+      '.pbar{position:sticky;top:0;z-index:9;background:#14577a;color:#fff;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:center;padding:18px 16px;width:794px;max-width:794px;box-sizing:border-box;margin:0 auto;font:700 24px Tajawal,Tahoma,sans-serif;text-align:center}.pbar button{font:800 32px Tajawal,Tahoma,sans-serif;padding:14px 40px;border-radius:16px;border:0;background:#fff;color:#14577a}' +
       '@media print{.pbar{display:none!important}html,body{background:#fff!important}.sheet{margin:0!important;box-shadow:none!important}@page{size:A4;margin:0}}</style></head><body>' +
       '<div class="pbar"><button type="button" onclick="window.print()">طباعة / حفظ PDF</button><span>اختر الورق A4 وأوقف «الرؤوس والتذييلات»</span></div><div id="printArea">' + html + '</div></body></html>';
     /* مستند Blob: يُحمَّل كصفحة حقيقية فتُحمَّل الصور والخطوط بشكل طبيعي (document.write في نافذة فارغة قد تعلق صورها على بعض المتصفحات) */
     w.location.href = URL.createObjectURL(new Blob([doc], { type: 'text/html;charset=utf-8' })); w.focus();
   }
-  function printOne(c, w) {
+  const isIOS = () => { try { return /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/i.test(navigator.platform || navigator.userAgent)); } catch (e) { return false; } };
+  /* آيفون/آيباد: طباعة صفحة الويب في Safari لا تملأ الورقة بشكل موثوق (تتجاهل @page وتعتمد عرض الشاشة)؛
+     لذا نولّد ملف PDF بمقاس A4 الدقيق ونفتحه في عارض PDF الأصلي، ومنه «مشاركة ← طباعة» تملأ الصفحة. وإن تعذّر التوليد نرجع لنافذة الطباعة العادية. */
+  async function printOne(c, w) {
+    if (w && isIOS()) {
+      try { const blob = await pdfBlob(c); w.location.href = URL.createObjectURL(blob); w.focus(); return; } catch (e) { /* رجوع لنافذة الطباعة */ }
+    }
     if (w) { try { fillWin(w, sheetOf(c)); return; } catch (e) { try { w.close(); } catch (_) {} } }
     window.print();
   }
+
   /* ───── PDF / مشاركة / طباعة ───── */
   const fname = c => 'تقرير-الأداء-السلوكي-' + (c.period || '') + '.pdf';
   async function pdfBlob(c) { const j = await Exp.toJpeg(sheetOf(c)); return new Blob([Exp.pdf(j)], { type: 'application/pdf' }); }
@@ -99,7 +106,7 @@
     const b = e.target.closest('[data-a]'); if (!b || !last) return;
     const c = last.children[+b.dataset.i], m = $('#m' + b.dataset.i), act = b.dataset.a, win0 = act === 'print' ? prepWin() : null; b.disabled = true;
     try {
-      if (act === 'print') { printOne(c, win0); }
+      if (act === 'print') { await printOne(c, win0); }
       else {
         m.textContent = 'جاري تجهيز الملف…'; const blob = await pdfBlob(c), f = new File([blob], fname(c), { type: 'application/pdf' });
         if (act === 'share' && navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'تقرير الأداء السلوكي' }); m.textContent = ''; }
