@@ -6,6 +6,26 @@
   const AR = t => String(t).replace(/[٠-٩۰-۹]/g, c => c.charCodeAt(0) < 0x6F0 ? c.charCodeAt(0) - 0x660 : c.charCodeAt(0) - 0x6F0);
   let last = null;
 
+  /* ───── مربع الانتظار (مطابق لمنصة التقارير: أيقونتا البنت والولد وشريط وعدّاد) ───── */
+  const Busy = (() => {
+    let el = null, iv = null, t0 = 0;
+    const mk = () => {
+      if (el) return el; el = document.createElement('dialog'); el.className = 'busy'; el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-label', 'فضلا الانتظار'); el.addEventListener('cancel', e => e.preventDefault());
+      const ic = '<div class="bic" aria-hidden="true"><span class="b1" style="color:#1d5a8a">' + ICON_SVG.b + '</span><span class="b2" style="color:#8a3b6b">' + ICON_SVG.g + '</span></div>';
+      el.innerHTML = '<div class="bx">' + ic + '<div class="bt">بوابة ولي الأمر لتقارير الأداء السلوكي — مدارس دار الفرسان الأهلية للعام الدراسي 1448 - 1449 هـ</div><div class="bj" aria-live="polite"><b class="bk"></b></div><div class="ind" role="progressbar" aria-busy="true"><i></i></div><div class="tm" role="timer" dir="ltr">0.00 ث</div></div>';
+      document.body.appendChild(el); return el;
+    };
+    const tick = () => { const m = el && el.querySelector('.tm'); if (m) m.textContent = ((performance.now() - t0) / 1000).toFixed(2) + ' ث'; };
+    return {
+      start(l) { mk(); t0 = performance.now(); el.querySelector('.bk').textContent = l; el.classList.add('on'); if (!el.open) { try { el.showModal(); } catch (e) { el.setAttribute('open', ''); } } clearInterval(iv); iv = setInterval(tick, 50); },
+      set(l) { if (el) el.querySelector('.bk').textContent = l; },
+      end() { clearInterval(iv); if (el) { el.classList.remove('on'); try { el.close(); } catch (e) { el.removeAttribute('open'); } } }
+    };
+  })();
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const MSG = { ok: 'تم اعتماد التقرير — جاري تحميل المعاينة…', none: 'لم يبدأ تقييم الطالب بعد. الرجاء مراجعة موجّه المرحلة.', wip: 'التقرير قيد المراجعة والاعتماد ولم يصدر بعد. الرجاء مراجعة موجّه المرحلة.' };
+  const stateMsg = c => c.state === 'NONE' || !c.state ? MSG.none : MSG.wip;
+
   /* ───── الخادم ───── */
   async function call(fn, args) {
     if (DEMO_MODE) return demo(fn, args);
@@ -18,6 +38,8 @@
   }
   function demo(fn, a) {
     if (fn === 'info') return { open: true, year: '1448-1449', period: 'S1P1', classes: ['الثالث الابتدائي أ', 'الرابع الابتدائي ب', 'الخامس الابتدائي أ', 'السادس الابتدائي ب'] };
+    if (a[0] === '1000000016') return { children: [{ ready: false, state: 'NONE', classLabel: a[1], items: [] }] };
+    if (a[0] === '1000000024') return { children: [{ ready: false, state: 'DRAFT', classLabel: a[1], items: [] }] };
     if (a[0] !== '1000000008') throw new Error('البيانات غير صحيحة.');
     return { children: [{ ready: true, name: 'طالب تجريبي', name_en: '', gender: 'm', branch: 'salamah-b', department: 'ahli', stage: 'primary', classLabel: a[1], lang: '', period: 'S1P1', year: '1448-1449', status: 'APPROVED',
       items: [{ category: 'strength', text: 'يلتزم بتعليمات المعلم (نص تجريبي).' }, { category: 'strength', text: 'يشارك بإيجابية في الحصة (نص تجريبي).' }, { category: 'improve', text: 'يحتاج إلى تنظيم أدواته (نص تجريبي).' }, { category: 'recommend', text: 'متابعة الواجبات يومياً (نص تجريبي).' }] }] };
@@ -35,7 +57,7 @@
   function show(res) {
     last = res; const v = $('#view'); v.innerHTML = '';
     res.children.forEach((c, i) => {
-      if (!c.ready) { v.insertAdjacentHTML('beforeend', '<div class="pend card"><b>لم يصدر تقرير هذه الفترة بعد.</b><br>سيظهر هنا فور اعتماده من المدرسة.</div>'); return; }
+      if (!c.ready) { v.insertAdjacentHTML('beforeend', '<div class="pend card"><b>' + stateMsg(c) + '</b></div>'); return; }
       v.insertAdjacentHTML('beforeend', '<div class="bar row" style="width:100%;max-width:560px"><button class="btn" data-a="pdf" data-i="' + i + '">تنزيل PDF</button><button class="btn" data-a="share" data-i="' + i + '">مشاركة</button><button class="btn" data-a="print" data-i="' + i + '">طباعة</button></div><div class="stage" style="width:100%"><div class="wrap" style="width:794px">' + sheetOf(c) + '</div></div><div class="note bar" id="m' + i + '" role="status"></div>');
     });
     v.insertAdjacentHTML('beforeend', '<button class="btn bar" id="back" type="button">استعلام جديد</button>');
@@ -68,7 +90,12 @@
     if (!cls) { er.textContent = 'اختر صف الطالب.'; return; }
     if (!/^\d{10}$/.test(nid)) { er.textContent = 'رقم الهوية يتكوّن من 10 أرقام.'; return; }
     const go = $('#go'); go.disabled = true; go.textContent = 'جاري الاستعلام…';
-    try { show(await call('view', [nid, cls])); } catch (x) { er.textContent = x.message; }
+    Busy.start('جاري الاستعلام عن تقرير الطالب…');
+    try {
+      const res = await call('view', [nid, cls]), c = res.children[0] || {};
+      Busy.set(c.ready ? MSG.ok : stateMsg(c)); await sleep(c.ready ? 900 : 2400);
+      Busy.end(); show(res);
+    } catch (x) { Busy.end(); er.textContent = x.message; }
     go.disabled = false; go.textContent = 'عرض التقرير';
   });
   window.addEventListener('resize', fit);
