@@ -23,6 +23,9 @@
     };
   })();
   const sleep = ms => new Promise(r => setTimeout(r, ms));
+  /* تسجيل حدث تصدير للإحصاءات (بلا انتظار ولا أثر على المستخدم عند الفشل) */
+  const track = k => { try { if (last && last.tok) call('evt', [last.tok, k]).catch(() => {}); } catch (e) {} };
+  window.GW = { call: (f, a) => call(f, a), Busy };
   const MSG = { ok: 'تم اعتماد التقرير — جاري تحميل المعاينة…', none: 'لم يبدأ تقييم الطالب بعد. الرجاء مراجعة موجّه المرحلة.', wip: 'التقرير قيد المراجعة والاعتماد ولم يصدر بعد. الرجاء مراجعة موجّه المرحلة.' };
   const stateMsg = c => c.state === 'NONE' || !c.state ? MSG.none : MSG.wip;
 
@@ -37,6 +40,10 @@
     finally { clearTimeout(t); }
   }
   function demo(fn, a) {
+    if (fn === 'evt') return true;
+    if (fn === 'stats') { if (a[0] !== '202700') throw new Error('الرمز غير صحيح.'); const R = [['الثالث الابتدائي أ', 10, 7, 12, 6, 3, 2, 1], ['الرابع الابتدائي ب', 10, 4, 5, 2, 1, 0, 1], ['الخامس الابتدائي أ', 10, 9, 15, 8, 5, 2, 0]];
+      const rows = R.map(r => ({ cls: r[0], enrolled: r[1], visited: r[2], opens: r[3], opensReady: r[3], pdf: r[4], img: r[5], share: r[6], print: r[7] })), S = k => rows.reduce((x, r) => x + r[k], 0);
+      return { version: 'demo', since: '2026-12-20', partial: false, rows, days: Array.from({ length: 14 }, (_, i) => ({ d: '2026-12-' + String(17 + i).padStart(2, '0'), opens: (i * 3) % 7, evt: (i * 2) % 5 })), total: { enrolled: S('enrolled'), visited: S('visited'), notVisited: S('enrolled') - S('visited'), opens: S('opens'), opensReady: S('opens'), fails: 3, pdf: S('pdf'), img: S('img'), share: S('share'), print: S('print') } }; }
     if (fn === 'info') return { open: true, year: '1448-1449', period: 'S1P1', classes: ['الثالث الابتدائي أ', 'الرابع الابتدائي ب', 'الخامس الابتدائي أ', 'السادس الابتدائي ب'] };
     if (a[0] === '1000000016') return { children: [{ ready: false, state: 'NONE', classLabel: a[1], items: [] }] };
     if (a[0] === '1000000024') return { children: [{ ready: false, state: 'DRAFT', classLabel: a[1], items: [] }] };
@@ -106,12 +113,12 @@
     const b = e.target.closest('[data-a]'); if (!b || !last) return;
     const c = last.children[+b.dataset.i], m = $('#m' + b.dataset.i), act = b.dataset.a, win0 = act === 'print' ? prepWin() : null; b.disabled = true;
     try {
-      if (act === 'print') { await printOne(c, win0); }
-      else if (act === 'img') { m.textContent = 'جاري تجهيز الصورة…'; const j = await Exp.toJpeg(sheetOf(c), 'image/png'); save(j.blob, fname(c).replace(/\.pdf$/i, '') + '.png'); m.textContent = 'تم تنزيل الصورة.'; }
+      if (act === 'print') { await printOne(c, win0); track('print'); }
+      else if (act === 'img') { m.textContent = 'جاري تجهيز الصورة…'; const j = await Exp.toJpeg(sheetOf(c), 'image/png'); save(j.blob, fname(c).replace(/\.pdf$/i, '') + '.png'); track('img'); m.textContent = 'تم تنزيل الصورة.'; }
       else {
         m.textContent = 'جاري تجهيز الملف…'; const blob = await pdfBlob(c), f = new File([blob], fname(c), { type: 'application/pdf' });
-        if (act === 'share' && navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'تقرير الأداء السلوكي' }); m.textContent = ''; }
-        else { save(blob, fname(c)); m.textContent = act === 'share' ? 'المشاركة المباشرة غير متاحة في هذا المتصفح؛ نُزّل الملف لمشاركته يدوياً.' : 'تم التنزيل.'; }
+        if (act === 'share' && navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'تقرير الأداء السلوكي' }); track('share'); m.textContent = ''; }
+        else { save(blob, fname(c)); track('pdf'); m.textContent = act === 'share' ? 'المشاركة المباشرة غير متاحة في هذا المتصفح؛ نُزّل الملف لمشاركته يدوياً.' : 'تم التنزيل.'; }
       }
     } catch (x) { m.textContent = x.name === 'AbortError' ? '' : 'تعذّر تجهيز الملف في هذا المتصفح. استخدم «طباعة» ثم «حفظ كـ PDF».'; }
     b.disabled = false;
