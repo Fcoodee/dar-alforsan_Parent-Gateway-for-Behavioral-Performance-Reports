@@ -5,7 +5,7 @@
   const G = window.GW || {}, $ = s => document.querySelector(s), ADM_LEN = 6, HOLD = 1500;
   const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const css = '.admd{border:0;border-radius:16px;padding:0;width:min(980px,96vw);max-height:92vh;background:#f4f8fb;color:#12384f;font-family:inherit;box-shadow:0 20px 60px rgba(0,0,0,.45)}.admd::backdrop{background:rgba(8,40,59,.66)}' +
-    '.admd .ah{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;background:#14577a;color:#fff;padding:16px 20px;border-bottom:5px solid #7cc4e4}.admd .ah h2{margin:0;font-size:20px;color:#fff}.admd .ah small{color:#d6ecf7;font-size:13.5px}' +
+    '.admd .ah{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;background:#14577a;color:#fff;padding:16px 20px 14px;border-bottom:5px solid #7cc4e4}.admd .ah .ic{flex:0 0 auto;width:76px;height:76px;border-radius:16px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.25)}.admd .ah .ic img{width:62px;height:62px;object-fit:contain}.admd .ah .tx{flex:1 1 300px;display:flex;flex-direction:column;gap:3px}.admd .ah h2{margin:0;font-size:20px;line-height:1.5;color:#fff}.admd .ah .pr{font-size:15px;font-weight:700;color:#e3f3fb}.admd .ah .sc{display:inline-block;align-self:flex-start;margin-top:3px;background:#fff;color:#14577a;border-radius:10px;padding:4px 12px;font-size:14px;font-weight:800;line-height:1.6}.admd .ah .ts{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:space-between;font-size:13.5px;color:#d6ecf7;border-top:1px solid rgba(255,255,255,.3);padding-top:8px}' +
     '.admd .ab{padding:16px 20px 20px;overflow:auto;max-height:calc(92vh - 150px)}.admd .tl{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:10px;margin-bottom:16px}' +
     '.admd .t{background:#fff;border:1.5px solid #cfdde7;border-radius:12px;padding:10px 12px}.admd .t b{display:block;font-size:26px;color:#0d3047;line-height:1.2}.admd .t span{font-size:13.5px;color:#3d6178;font-weight:700}.admd .t.g b{color:#0a7a3e}.admd .t.r b{color:#a3361f}' +
     '.admd table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;font-size:14px}.admd th{background:#14577a;color:#fff;padding:8px 6px;font-weight:800;white-space:nowrap}.admd td{padding:7px 6px;border-bottom:1px solid #e1eaf0;text-align:center}.admd td:first-child{text-align:right;font-weight:700}' +
@@ -21,6 +21,13 @@
     r.push(['الإجمالي', T.enrolled, T.visited, T.notVisited, T.opens, T.pdf, T.img, T.share, T.print]);
     return '\ufeff' + [h].concat(r).map(a => a.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
   }
+  /* تاريخ ووقت فتح الإحصائية (هجري وميلادي، بتوقيت الرياض) */
+  function stamp() {
+    const n = new Date(), f = (loc, o) => { try { return n.toLocaleDateString(loc, Object.assign({ timeZone: 'Asia/Riyadh' }, o)); } catch (e) { return ''; } };
+    const h = f('ar-SA-u-ca-islamic-umalqura-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), g = f('en-GB-u-nu-latn', { day: '2-digit', month: '2-digit', year: 'numeric' }).replace(/\//g, '-');
+    let t = ''; try { t = n.toLocaleTimeString('ar-SA-u-nu-latn', { timeZone: 'Asia/Riyadh', hour: 'numeric', minute: '2-digit', hour12: true }); } catch (e) {}
+    return 'فُتحت الإحصائية: ' + h + ' الموافق ' + g + 'م — الساعة ' + t;
+  }
   function render(d) {
     const T = d.total, mx = Math.max(1, ...d.days.map(x => x.opens + x.evt));
     const tile = (n, l, c) => '<div class="t ' + (c || '') + '"><b>' + n + '</b><span>' + l + '</span></div>';
@@ -33,8 +40,9 @@
       '<p class="nt">أعداد مجمّعة فقط بلا أسماء ولا هويات. «دخل» = ولي أمر فتح الاستعلام بنجاح مرة واحدة على الأقل (يُحصى الطالب مرة واحدة). «مشاركة» تُسجَّل عند اكتمال نافذة المشاركة في المتصفح، و«طباعة» عند فتح نافذة الطباعة أو ملف الـPDF (لا يعرف المتصفح إن طُبع فعلاً).' + (d.since ? ' السجل منذ ' + esc(d.since) + '.' : '') + (d.partial ? ' <b>تنبيه:</b> السجل طويل فعُرضت آخر 30 ألف حركة فقط.' : '') + '</p>';
   }
   function show(d) {
-    const dl = document.createElement('dialog'); dl.className = 'admd'; dl.setAttribute('aria-label', 'إحصاءات بوابة ولي الأمر');
-    dl.innerHTML = '<div class="ah"><h2>إحصاءات بوابة ولي الأمر</h2><small dir="ltr">' + esc(d.version || '') + '</small></div><div class="ab">' + render(d) + '</div><div class="af"><button type="button" id="admCsv">تصدير CSV</button><button type="button" class="p" id="admX">إغلاق</button></div>';
+    const dl = document.createElement('dialog'); dl.className = 'admd'; dl.setAttribute('aria-label', 'إحصائيات بوابة ولي الأمر');
+    const per = (($('#periodLine') || {}).textContent || '').replace(/^\s*تقرير الأداء السلوكي\s*[—-]\s*/, '').trim() || 'الفترة الأولى - الفصل الدراسي الأول — 1448-1449هـ', sc = ($('.scope') || {}).innerHTML || 'السلامة - مسار التعليم الأهلي - بنين<br>المرحلة الابتدائية';
+    dl.innerHTML = '<div class="ah"><div class="ic"><img src="assets/favicon.png?v=123" alt=""></div><div class="tx"><h2>إحصائيات بوابة ولي الأمر لتقارير الأداء السلوكي</h2><div class="pr">' + esc(per) + '</div><div class="sc">' + sc + '</div></div><div class="ts"><span>' + esc(stamp()) + '</span><span dir="ltr">' + esc(d.version || '') + '</span></div></div><div class="ab">' + render(d) + '</div><div class="af"><button type="button" id="admCsv">تصدير CSV</button><button type="button" class="p" id="admX">إغلاق</button></div>';
     document.body.appendChild(dl); const done = () => { try { dl.close(); } catch (e) {} dl.remove(); };
     dl.querySelector('#admX').onclick = done; dl.addEventListener('cancel', done);
     dl.addEventListener('click', e => { if (e.target === dl) done(); });
