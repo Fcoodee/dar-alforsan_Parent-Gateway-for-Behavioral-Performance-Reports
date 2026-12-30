@@ -61,6 +61,13 @@ function hijriNow(){ // اليوم الهجري الآن بتوقيت الريا
   if(!/islamic/.test(f.resolvedOptions().calendar))return null;
   const pr=f.formatToParts(new Date()),g=t=>+((pr.find(x=>x.type===t)||{}).value);const d=g('day'),m=g('month'),y=g('year');
   return d>=1&&d<=30&&m>=1&&m<=12&&y>1300&&y<1600?[d,m,y]:null;}catch(e){return null;}}
+/* سطر الاعتماد: تاريخ آخر اعتماد، ومن النسخة الثانية «نسخة محدَّثة». تأتي القيمتان من الخادم عبر S.user.approval = {at, rev} */
+function approvalLine(en){
+ const a=S.user&&S.user.approval;if(!a||!a.at)return '';const d=new Date(a.at);if(isNaN(d))return '';
+ let iso='';try{iso=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh'}).format(d);}catch(e){}
+ const hs=iso?hijriText(iso,en):'';let g='';try{g=new Intl.DateTimeFormat(en?'en-GB':'ar-SA-u-ca-gregory-nu-latn',{timeZone:'Asia/Riyadh',day:'numeric',month:'long',year:'numeric'}).format(d);}catch(e){}
+ const rev=+a.rev||1;
+ return en?'Approved: '+(hs?hs+' · ':'')+g+(rev>1?' · Version '+rev+' (updated)':''):'اعتُمد في: '+(hs?hs+' الموافق ':'')+g+'م'+(rev>1?' · النسخة '+rev+' (محدَّثة)':'');}
 function printStamp(en){ // تاريخ ووقت الطباعة: اليوم + هجري + ميلادي + الوقت (يُحسب لحظة الطباعة/التصدير)
  const o={weekday:'long',day:'numeric',month:'long',year:'numeric'};
  const h=hijriNow(),hs=h?h[0]+' '+(en?HM_EN:HM_AR)[h[1]-1]+' '+h[2]+(en?' AH':' هـ'):'';
@@ -99,7 +106,7 @@ function sheetHtml(name,items,cls,dept,stage,gender,branch,status){
  '<div class="box"><div class="gr"><div class="th" style="background:#dcecdc;color:#1d4a2c;'+sep+':1px solid #9fb0bd">'+esc(T.s)+'</div><div class="th" style="background:#fbecc8;color:#5c4306">'+esc(T.i)+'</div></div>'+rows+'</div>'+
  '<div class="box"><div class="th" style="background:#d6e6f4;color:#123a5c">'+esc(T.r)+'</div>'+(r.length?r:['']).map(x=>'<div class="tr1">'+esc(x)+'</div>').join('')+'</div>'+
  '<p>'+esc(T.p2)+'</p>'+
- '<div class="ft">'+esc(T.ft)+'</div>'+signHtml(dept,stage,en,BR_G[branch||'salamah-b']||'m',branch,status)+'<div class="ps">'+esc(printStamp(en))+'</div></div></div>';
+ '<div class="ft">'+esc(T.ft)+'</div>'+signHtml(dept,stage,en,BR_G[branch||'salamah-b']||'m',branch,status)+'<div class="ps">'+((status==='APPROVED'||status==='PUBLISHED')&&approvalLine(en)?'<b class="apl">'+esc(approvalLine(en))+'</b><br>':'')+esc(printStamp(en))+'</div></div></div>';
 }
 const Exp=(()=>{
  const W=794,H=1123,SC=2;let css=null;const imgs={};

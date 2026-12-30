@@ -24,7 +24,7 @@
 .sheet .sc{position:relative}.sheet .stamp3{position:absolute;bottom:100%;left:50%;margin-bottom:2px;width:84px;height:84px;object-fit:contain;transform:translateX(-50%) rotate(-6deg);opacity:.92;pointer-events:none}.sheet .stamp3.up{width:92px;height:92px;transform:translateX(-50%)}.sheet .sg{position:relative}.sheet .stamp{position:absolute;width:96px;height:96px;object-fit:contain;left:50%;bottom:-4px;transform:translateX(-50%) rotate(-6deg);opacity:.9;pointer-events:none}
 .sheet .sc b{font-weight:800}.sheet .sn{min-height:18px;font-weight:700;color:#1d2b38}
 .sheet .sl{display:flex;align-items:flex-end;justify-content:center;width:78%;height:26px;border-bottom:1.5px solid #55697a;position:relative}.sheet .sl.hs{height:40px}.sheet .sigimg{max-height:38px;max-width:100%;object-fit:contain;margin-bottom:1px}
-.sheet .ps{text-align:center;font-size:11px;color:#4a5b69;margin-top:2px}
+.sheet .ps{text-align:center;font-size:11px;color:#4a5b69;margin-top:2px}.sheet .ps .apl{color:#14425f;font-weight:800}
 .sheet .dlogo{position:absolute;left:50%;top:60px;transform:translateX(-50%);max-height:80px;max-width:120px;object-fit:contain}
 .sheet.en{font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;text-align:left}
 .sheet h2 .dt{display:block;font-size:13px;font-weight:700;margin-top:2px;color:#2b3b49}

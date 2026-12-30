@@ -26,13 +26,13 @@
   /* تسجيل حدث تصدير للإحصاءات (بلا انتظار ولا أثر على المستخدم عند الفشل) */
   const track = k => { try { if (last && last.tok) call('evt', [last.tok, k]).catch(() => {}); } catch (e) {} };
   window.GW = { call: (f, a) => call(f, a), Busy };
-  const MSG = { ok: 'تم اعتماد التقرير — جاري تحميل المعاينة…', none: 'لم يبدأ تقييم الطالب بعد. الرجاء مراجعة موجّه المرحلة.', wip: 'التقرير قيد المراجعة والاعتماد ولم يصدر بعد. الرجاء مراجعة موجّه المرحلة.' };
+  const MSG = { ok: 'تم اعتماد التقرير — جاري تحميل المعاينة…', none: 'لم يبدأ تقييم الطالب بعد. الرجاء مراجعة موجّه المرحلة.', wip: 'التقرير قيد المراجعة أو التحديث ولم يُعتمد بعد. سيظهر هنا فور اعتماده. للاستفسار راجع موجّه المرحلة.' };
   const stateMsg = c => c.state === 'NONE' || !c.state ? MSG.none : MSG.wip;
 
   /* ───── الخادم ───── */
   async function call(fn, args) {
     if (DEMO_MODE) return demo(fn, args);
-    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 30000);
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), fn === 'sync' ? 100000 : 30000);
     try {
       const r = await fetch(URL_, { method: 'POST', body: JSON.stringify({ fn, args }), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, signal: ctl.signal, redirect: 'follow' });
       const j = await r.json(); if (!j.ok) throw new Error(j.error || 'تعذّر الاستعلام.'); return j.value;
@@ -41,6 +41,7 @@
   }
   function demo(fn, a) {
     if (fn === 'evt') return true;
+    if (fn === 'sync') { if (a[0] !== '202700') throw new Error('الرمز غير صحيح.'); return { count: 7 }; }
     if (fn === 'stats') { if (a[0] !== '202700') throw new Error('الرمز غير صحيح.'); const R = [['الثالث الابتدائي أ', 10, 7, 12, 6, 3, 2, 1], ['الرابع الابتدائي ب', 10, 4, 5, 2, 1, 0, 1], ['الخامس الابتدائي أ', 10, 9, 15, 8, 5, 2, 0]];
       const rows = R.map((r, i) => ({ cls: r[0], enrolled: r[1], visited: r[2], viewOnly: [3, 2, 4][i], opens: r[3], opensReady: r[3], pdf: r[4], img: r[5], share: r[6], print: r[7] })), S = k => rows.reduce((x, r) => x + r[k], 0);
       return { version: 'demo', since: '2026-12-20', partial: false, rows, days: Array.from({ length: 14 }, (_, i) => ({ d: '2026-12-' + String(17 + i).padStart(2, '0'), opens: (i * 3) % 7, evt: (i * 2) % 5 })), total: { enrolled: S('enrolled'), visited: S('visited'), viewOnly: S('viewOnly'), notVisited: S('enrolled') - S('visited'), opens: S('opens'), opensReady: S('opens'), fails: 3, pdf: S('pdf'), img: S('img'), share: S('share'), print: S('print') } }; }
@@ -49,13 +50,13 @@
     if (a[0] === '1000000024') return { children: [{ ready: false, state: 'DRAFT', classLabel: a[1], items: [] }] };
     if (a[0] !== '1000000008') throw new Error('البيانات غير صحيحة.');
     return { children: [{ ready: true, name: 'طالب تجريبي', name_en: '', gender: 'm', branch: 'salamah-b', department: 'ahli', stage: 'primary', classLabel: a[1], lang: '', period: 'S1P1', year: '1448-1449', status: 'APPROVED',
-      items: [{ category: 'strength', text: 'يلتزم بتعليمات المعلم (نص تجريبي).' }, { category: 'strength', text: 'يشارك بإيجابية في الحصة (نص تجريبي).' }, { category: 'improve', text: 'يحتاج إلى تنظيم أدواته (نص تجريبي).' }, { category: 'recommend', text: 'متابعة الواجبات يومياً (نص تجريبي).' }] }] };
+      approvedAt: '2026-12-28T09:30:00.000Z', rev: 2, items: [{ category: 'strength', text: 'يلتزم بتعليمات المعلم (نص تجريبي).' }, { category: 'strength', text: 'يشارك بإيجابية في الحصة (نص تجريبي).' }, { category: 'improve', text: 'يحتاج إلى تنظيم أدواته (نص تجريبي).' }, { category: 'recommend', text: 'متابعة الواجبات يومياً (نص تجريبي).' }] }] };
   }
 
   /* ───── العرض ───── */
   function setPeriod(code) { const p = PER[code] || PER.S1P1; S.user.period = { code: code || 'S1P1', label: p[0], semester: p[1] }; }
   function sheetOf(c) {
-    setPeriod(c.period); S.user.signatures = c.signs || {};
+    setPeriod(c.period); S.user.signatures = c.signs || {}; S.user.approval = c.approvedAt ? { at: c.approvedAt, rev: c.rev || 1 } : null;
     return sheetHtml(rn(c), c.items || [], c.classLabel, rd(c), c.stage, c.gender, c.branch, c.status || 'APPROVED');
   }
   function fit() {

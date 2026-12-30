@@ -12,7 +12,7 @@
     '.admd tr.tot td{background:#0d3047;color:#fff;font-weight:800;border:0}.admd .pc{position:relative;min-width:90px;background:#e4eef4;border-radius:999px;height:20px;overflow:hidden}.admd .pc i{position:absolute;inset:0 auto 0 0;background:#2f9e5f}.admd .pc em{position:relative;font-style:normal;font-size:12.5px;font-weight:800;color:#06301a;line-height:20px}' +
     '.admd h3{margin:18px 0 8px;font-size:16px;color:#14577a}.admd .dy{display:flex;gap:4px;align-items:flex-end;height:90px;background:#fff;border-radius:10px;padding:8px 8px 4px;border:1px solid #d6e3ec}.admd .dy div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:100%}' +
     '.admd .dy i{display:block;width:100%;background:#2d7fb0;border-radius:3px 3px 0 0;min-height:1px}.admd .dy small{font-size:10.5px;color:#4b6b80}.admd .nt{font-size:13px;color:#4b6b80;margin-top:10px;line-height:1.7}' +
-    '.admd .af{display:flex;gap:10px;justify-content:flex-end;padding:12px 20px;border-top:1px solid #d6e3ec;background:#fff;border-radius:0 0 16px 16px}.admd .af button{font:inherit;font-weight:800;font-size:15px;min-height:42px;padding:0 20px;border-radius:10px;border:1.5px solid #14577a;background:#fff;color:#14577a;cursor:pointer}.admd .af button.p{background:#14577a;color:#fff}';
+    '.admd .af{display:flex;gap:10px;justify-content:flex-end;padding:12px 20px;border-top:1px solid #d6e3ec;background:#fff;border-radius:0 0 16px 16px}.admd .af button{font:inherit;font-weight:800;font-size:15px;min-height:42px;padding:0 20px;border-radius:10px;border:1.5px solid #14577a;background:#fff;color:#14577a;cursor:pointer}.admd .af .sm{margin-inline-end:auto;font-size:13px;font-weight:700;color:#14577a;align-self:center}.admd .af button:disabled{opacity:.6;cursor:wait}.admd .af button.p{background:#14577a;color:#fff}';
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
   function csv(d) {
@@ -39,11 +39,17 @@
       '<h3>آخر 14 يوماً (فتح + تصدير)</h3><div class="dy">' + dy + '</div>' +
       '<p class="nt">أعداد مجمّعة فقط بلا أسماء ولا هويات. «دخل» = ولي أمر فتح الاستعلام بنجاح مرة واحدة على الأقل (يُحصى الطالب مرة واحدة). «اطّلاع ولقطة شاشة» = طلاب فُتح تقريرهم الجاهز ولم يُسجَّل لهم أي تنزيل أو مشاركة أو طباعة منذ بدء التسجيل؛ المتصفح لا يكشف لقطة الشاشة، فهذا استنتاج (قراءة فقط أو لقطة) لا قياس مباشر. «مشاركة» تُسجَّل عند اكتمال نافذة المشاركة في المتصفح، و«طباعة» عند فتح نافذة الطباعة أو ملف الـPDF (لا يعرف المتصفح إن طُبع فعلاً).' + (d.since ? ' السجل منذ ' + esc(d.since) + '.' : '') + (d.partial ? ' <b>تنبيه:</b> السجل طويل فعُرضت آخر 30 ألف حركة فقط.' : '') + '</p>';
   }
-  function show(d) {
+  function show(d, pin) {
     const dl = document.createElement('dialog'); dl.className = 'admd'; dl.setAttribute('aria-label', 'إحصائيات بوابة ولي الأمر');
     const per = (($('#periodLine') || {}).textContent || '').replace(/^\s*تقرير الأداء السلوكي\s*[—-]\s*/, '').trim() || 'الفترة الأولى - الفصل الدراسي الأول — 1448-1449هـ', sc = ($('.scope') || {}).innerHTML || 'السلامة - مسار التعليم الأهلي - بنين<br>المرحلة الابتدائية';
-    dl.innerHTML = '<div class="ah"><div class="ic"><img src="assets/favicon.png?v=123" alt=""></div><div class="tx"><h2>إحصائيات بوابة ولي الأمر لتقارير الأداء السلوكي</h2><div class="pr">' + esc(per) + '</div><div class="sc">' + sc + '</div></div><div class="ts"><span>' + esc(stamp()) + '</span><span dir="ltr">' + esc(d.version || '') + '</span></div></div><div class="ab">' + render(d) + '</div><div class="af"><button type="button" id="admCsv">تصدير CSV</button><button type="button" class="p" id="admX">إغلاق</button></div>';
-    document.body.appendChild(dl); const done = () => { try { dl.close(); } catch (e) {} dl.remove(); };
+    dl.innerHTML = '<div class="ah"><div class="ic"><img src="assets/favicon.png?v=123" alt=""></div><div class="tx"><h2>إحصائيات بوابة ولي الأمر لتقارير الأداء السلوكي</h2><div class="pr">' + esc(per) + '</div><div class="sc">' + sc + '</div></div><div class="ts"><span>' + esc(stamp()) + '</span><span dir="ltr">' + esc(d.version || '') + '</span></div></div><div class="ab">' + render(d) + '</div><div class="af"><span class="sm" id="admMsg" role="status" aria-live="polite"></span><button type="button" id="admSync">↻ مزامنة الآن</button><button type="button" id="admCsv">تصدير CSV</button><button type="button" class="p" id="admX">إغلاق</button></div>';
+    document.body.appendChild(dl); const done = () => { pin = ''; try { dl.close(); } catch (e) {} dl.remove(); };
+    dl.querySelector('#admSync').onclick = async function () {
+      const b = this, m = dl.querySelector('#admMsg'); b.disabled = true; m.textContent = 'جاري المزامنة مع المنصة…';
+      try { const r = await G.call('sync', [pin]); const nd = await G.call('stats', [pin]); dl.querySelector('.ab').innerHTML = render(nd); m.textContent = 'تمت المزامنة: ' + r.count + ' تقرير معتمد في البوابة.'; }
+      catch (x) { m.textContent = 'تعذّرت المزامنة: ' + x.message; }
+      b.disabled = false;
+    };
     dl.querySelector('#admX').onclick = done; dl.addEventListener('cancel', done);
     dl.addEventListener('click', e => { if (e.target === dl) done(); });
     dl.querySelector('#admCsv').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv(d)], { type: 'text/csv;charset=utf-8' })); a.download = 'gateway-stats.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 3000); };
@@ -51,17 +57,17 @@
   }
   let open = false;
   async function ask() {
-    if (open || !G.call) return; open = true; let data = null;
+    if (open || !G.call) return; open = true; let data = null, pinV = '';
     try {
       await PinPad.pad({
         label: 'رمز الإدارة', title: 'الإدارة', sub: 'أدخل رمز الإدارة (' + ADM_LEN + ' أرقام)', color: '#14577a', max: ADM_LEN, okLabel: 'عرض الإحصاءات',
         async verify(v) {
           G.Busy.start('جاري جلب الإحصاءات…');
-          try { data = await G.call('stats', [v.replace(/\D/g, '')]); G.Busy.end(); return { ok: true }; } catch (x) { G.Busy.end(); return { ok: false, msg: x.message }; }
+          try { pinV = v.replace(/\D/g, ''); data = await G.call('stats', [pinV]); G.Busy.end(); return { ok: true }; } catch (x) { G.Busy.end(); return { ok: false, msg: x.message }; }
         }
       });
     } finally { open = false; }
-    if (data) show(data);
+    if (data) show(data, pinV);
   }
   /* ضغطة مطوّلة صامتة على أيقونة البوابة (بجانب مربع النطاق، لا شعار المدرسة): لا تلميح ولا تغيّر ظاهر؛ اهتزاز خفيف عند الفتح */
   const lg = document.querySelector('.scopeic'); if (!lg) return; let tm = 0, x0 = 0, y0 = 0;
