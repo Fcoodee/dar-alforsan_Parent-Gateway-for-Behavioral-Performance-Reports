@@ -1,4 +1,4 @@
-/* لوحة إحصاءات الإدارة: تُفتح بضغطة مطوّلة (1.5 ث) على شعار الصفحة الرئيسية، ثم رمز من 6 أرقام.
+/* لوحة إحصاءات الإدارة: تُفتح بضغطة مطوّلة (1.5 ث) على أيقونة البوابة في الصفحة الرئيسية، ثم رمز من 6 أرقام.
    لا رمز ولا بيانات هنا: التحقق وحساب الأرقام في الخادم فقط، والمعروض أعداد مجمّعة بلا أسماء ولا هويات. */
 (function () {
   'use strict';
@@ -34,7 +34,7 @@
   }
   function show(d) {
     const dl = document.createElement('dialog'); dl.className = 'admd'; dl.setAttribute('aria-label', 'إحصاءات بوابة ولي الأمر');
-    dl.innerHTML = '<div class="ah"><h2>إحصاءات بوابة ولي الأمر</h2><small>إصدار الخادم ' + esc(d.version || '') + '</small></div><div class="ab">' + render(d) + '</div><div class="af"><button type="button" id="admCsv">تصدير CSV</button><button type="button" class="p" id="admX">إغلاق</button></div>';
+    dl.innerHTML = '<div class="ah"><h2>إحصاءات بوابة ولي الأمر</h2><small dir="ltr">' + esc(d.version || '') + '</small></div><div class="ab">' + render(d) + '</div><div class="af"><button type="button" id="admCsv">تصدير CSV</button><button type="button" class="p" id="admX">إغلاق</button></div>';
     document.body.appendChild(dl); const done = () => { try { dl.close(); } catch (e) {} dl.remove(); };
     dl.querySelector('#admX').onclick = done; dl.addEventListener('cancel', done);
     dl.addEventListener('click', e => { if (e.target === dl) done(); });
@@ -55,11 +55,11 @@
     } finally { open = false; }
     if (data) show(data);
   }
-  /* ضغطة مطوّلة صامتة على الشعار: لا تلميح ولا تغيّر ظاهر؛ اهتزاز خفيف عند الفتح */
-  const lg = document.querySelector('.llogo'); if (!lg) return; let tm = 0, x0 = 0, y0 = 0;
+  /* ضغطة مطوّلة صامتة على أيقونة البوابة (بجانب مربع النطاق، لا شعار المدرسة): لا تلميح ولا تغيّر ظاهر؛ اهتزاز خفيف عند الفتح */
+  const lg = document.querySelector('.scopeic'); if (!lg) return; let tm = 0, x0 = 0, y0 = 0;
   const stop = () => { clearTimeout(tm); tm = 0; };
   lg.addEventListener('pointerdown', e => { stop(); x0 = e.clientX; y0 = e.clientY; tm = setTimeout(() => { tm = 0; try { navigator.vibrate && navigator.vibrate(30); } catch (_) {} ask(); }, HOLD); });
   lg.addEventListener('pointermove', e => { if (tm && Math.hypot(e.clientX - x0, e.clientY - y0) > 12) stop(); });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => lg.addEventListener(n, stop));
-  lg.addEventListener('contextmenu', e => e.preventDefault());
+  lg.addEventListener('contextmenu', e => e.preventDefault()); lg.setAttribute('draggable', 'false');
 })();
