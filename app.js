@@ -42,8 +42,8 @@
   function demo(fn, a) {
     if (fn === 'evt') return true;
     if (fn === 'stats') { if (a[0] !== '202700') throw new Error('الرمز غير صحيح.'); const R = [['الثالث الابتدائي أ', 10, 7, 12, 6, 3, 2, 1], ['الرابع الابتدائي ب', 10, 4, 5, 2, 1, 0, 1], ['الخامس الابتدائي أ', 10, 9, 15, 8, 5, 2, 0]];
-      const rows = R.map(r => ({ cls: r[0], enrolled: r[1], visited: r[2], opens: r[3], opensReady: r[3], pdf: r[4], img: r[5], share: r[6], print: r[7] })), S = k => rows.reduce((x, r) => x + r[k], 0);
-      return { version: 'demo', since: '2026-12-20', partial: false, rows, days: Array.from({ length: 14 }, (_, i) => ({ d: '2026-12-' + String(17 + i).padStart(2, '0'), opens: (i * 3) % 7, evt: (i * 2) % 5 })), total: { enrolled: S('enrolled'), visited: S('visited'), notVisited: S('enrolled') - S('visited'), opens: S('opens'), opensReady: S('opens'), fails: 3, pdf: S('pdf'), img: S('img'), share: S('share'), print: S('print') } }; }
+      const rows = R.map((r, i) => ({ cls: r[0], enrolled: r[1], visited: r[2], viewOnly: [3, 2, 4][i], opens: r[3], opensReady: r[3], pdf: r[4], img: r[5], share: r[6], print: r[7] })), S = k => rows.reduce((x, r) => x + r[k], 0);
+      return { version: 'demo', since: '2026-12-20', partial: false, rows, days: Array.from({ length: 14 }, (_, i) => ({ d: '2026-12-' + String(17 + i).padStart(2, '0'), opens: (i * 3) % 7, evt: (i * 2) % 5 })), total: { enrolled: S('enrolled'), visited: S('visited'), viewOnly: S('viewOnly'), notVisited: S('enrolled') - S('visited'), opens: S('opens'), opensReady: S('opens'), fails: 3, pdf: S('pdf'), img: S('img'), share: S('share'), print: S('print') } }; }
     if (fn === 'info') return { open: true, year: '1448-1449', period: 'S1P1', classes: ['الثالث الابتدائي أ', 'الرابع الابتدائي ب', 'الخامس الابتدائي أ', 'السادس الابتدائي ب'] };
     if (a[0] === '1000000016') return { children: [{ ready: false, state: 'NONE', classLabel: a[1], items: [] }] };
     if (a[0] === '1000000024') return { children: [{ ready: false, state: 'DRAFT', classLabel: a[1], items: [] }] };
